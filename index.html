@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>江苏十三太保 本命城市灵魂测评</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+    <style>
+        :root {
+            --primary-green: #5B9B72;
+            --primary-light: #8FBC8F;
+            --water-green: #7CB342;
+            --ink-gray: #5D6D7E;
+            --lotus-pink: #F8BBD9;
+            --wall-red: #C0392B;
+            --bg-cream: #FDF8F0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #E8F5E9 0%, #F1F8E9 50%, #FFF8E1 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .page {
+            display: none;
+            min-height: 100vh;
+            padding: 20px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .page.active {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .decorative-element {
+            position: fixed;
+            opacity: 0.1;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .jiangnan-pattern {
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, var(--primary-green) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(91, 155, 114, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 50px rgba(91, 155, 114, 0.2);
+        }
+
+        .option-card {
+            background: white;
+            border: 2px solid #E8F5E9;
+            border-radius: 16px;
+            padding: 16px 20px;
+            margin: 10px 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            width: 100%;
+            font-size: 16px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option-card::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 0;
+            background: linear-gradient(90deg, rgba(91, 155, 114, 0.1), transparent);
+            transition: width 0.3s ease;
+        }
+
+        .option-card:hover {
+            border-color: var(--primary-green);
+            transform: translateX(5px);
+        }
+
+        .option-card:hover::before {
+            width: 100%;
+        }
+
+        .option-card.selected {
+            border-color: var(--primary-green);
+            background: linear-gradient(135deg, #E8F5E9, #F1F8E9);
+            box-shadow: 0 4px 15px rgba(91, 155, 114, 0.2);
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #E8F5E9;
+            border-radius: 4px;
+            overflow: hidden;
+            width: 100%;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-green), var(--water-green));
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-green), var(--water-green));
+            color: white;
+            border: none;
+            padding: 16px 48px;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(91, 155, 114, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(91, 155, 114, 0.5);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--primary-green);
+            border: 2px solid var(--primary-green);
+            padding: 12px 32px;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary-green);
+            color: white;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+            margin: 4px;
+        }
+
+        .tag-extrovert { background: #FFE0B2; color: #E65100; }
+        .tag-introvert { background: #E1BEE7; color: #6A1B9A; }
+        .tag-practical { background: #C8E6C9; color: #2E7D32; }
+        .tag-creative { background: #B3E5FC; color: #0277BD; }
+        .tag-rational { background: #BBDEFB; color: #1565C0; }
+        .tag-emotional { background: #F8BBD9; color: #AD1457; }
+        .tag-ambitious { background: #FFCDD2; color: #C62828; }
+        .tag-relaxed { background: #DCEDC8; color: #558B2F; }
+
+        .city-title {
+            font-size: 32px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-green), var(--wall-red));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .personality-title {
+            font-size: 24px;
+            color: var(--ink-gray);
+            font-weight: 600;
+        }
+
+        #poster-container {
+            background: linear-gradient(135deg, #E8F5E9 0%, #F1F8E9 50%, #FFF8E1 100%);
+            padding: 40px;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        /* ========== 分享功能样式 ========== */
+        .share-section {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 16px;
+            padding: 20px;
+            margin-top: 20px;
+            border: 1px solid rgba(91, 155, 114, 0.2);
+        }
+
+        .share-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--primary-green);
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        .share-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .share-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border-radius: 25px;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .share-btn-wechat {
+            background: #07C160;
+            color: white;
+        }
+
+        .share-btn-wechat:hover {
+            background: #06ad56;
+            transform: translateY(-2px);
+        }
+
+        .share-btn-copy {
+            background: var(--primary-green);
+            color: white;
+        }
+
+        .share-btn-copy:hover {
+            background: #4a8a61;
+            transform: translateY(-2px);
+        }
+
+        .share-btn-qrcode {
+            background: #666;
+            color: white;
+        }
+
+        .share-btn-qrcode:hover {
+            background: #555;
+            transform: translateY(-2px);
+        }
+
+        .qrcode-container {
+            text-align: center;
+            margin-top: 16px;
+            padding: 16px;
+            background: white;
+            border-radius: 12px;
+            display: none;
+        }
+
+        .qrcode-container.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .qrcode-container canvas {
+            margin: 0 auto;
+            border-radius: 8px;
+        }
+
+        .qrcode-tip {
+            font-size: 12px;
+            color: #666;
+            margin-top: 8px;
+        }
+
+        .wechat-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 9999;
+            display: none;
+            justify-content: center;
+            align-items: flex-start;
+            padding-top: 40px;
+        }
+
+        .wechat-modal.show {
+            display: flex;
+        }
+
+        .wechat-modal-content {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            text-align: center;
+            max-width: 300px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .wechat-modal-content .icon {
+            font-size: 60px;
+            margin-bottom: 16px;
+        }
+
+        .wechat-modal-content h4 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #333;
+        }
+
+        .wechat-modal-content p {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .wechat-modal-content .close-btn {
+            margin-top: 20px;
+            padding: 10px 30px;
+            background: var(--primary-green);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        /* ========== 底部部署说明样式 ========== */
+        .deploy-section {
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 0 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .deploy-accordion {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(91, 155, 114, 0.1);
+        }
+
+        .deploy-header {
+            padding: 20px;
+            background: linear-gradient(135deg, var(--primary-green), var(--water-green));
+            color: white;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .deploy-header:hover {
+            opacity: 0.9;
+        }
+
+        .deploy-header h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .deploy-icon {
+            transition: transform 0.3s ease;
+            font-size: 20px;
+        }
+
+        .deploy-icon.expanded {
+            transform: rotate(180deg);
+        }
+
+        .deploy-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease;
+        }
+
+        .deploy-content.expanded {
+            max-height: 2000px;
+        }
+
+        .deploy-inner {
+            padding: 24px;
+        }
+
+        .deploy-section-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--primary-green);
+            margin: 20px 0 12px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .deploy-section-title:first-child {
+            margin-top: 0;
+        }
+
+        .deploy-text {
+            font-size: 14px;
+            color: #555;
+            line-height: 1.8;
+            margin-bottom: 8px;
+        }
+
+        .deploy-step {
+            padding: 8px 0 8px 24px;
+            position: relative;
+            font-size: 14px;
+            color: #555;
+            line-height: 1.6;
+        }
+
+        .deploy-step::before {
+            content: '';
+            position: absolute;
+            left: 8px;
+            top: 14px;
+            width: 6px;
+            height: 6px;
+            background: var(--primary-green);
+            border-radius: 50%;
+        }
+
+        .deploy-code {
+            background: #f5f5f5;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            color: #333;
+            margin: 8px 0;
+            word-break: break-all;
+        }
+
+        .deploy-example {
+            background: linear-gradient(135deg, #E8F5E9, #F1F8E9);
+            padding: 16px;
+            border-radius: 12px;
+            margin: 12px 0;
+        }
+
+        .deploy-example-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--primary-green);
+            margin-bottom: 8px;
+        }
+
+        .deploy-example-text {
+            font-size: 13px;
+            color: #666;
+            line-height: 1.6;
+            font-style: italic;
+        }
+
+        .deploy-tip {
+            background: #FFF8E1;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #F57F17;
+            margin: 12px 0;
+        }
+
+        @media (max-width: 640px) {
+            .page {
+                padding: 15px;
+            }
+            
+            .city-title {
+                font-size: 24px;
+            }
+            
+            .personality-title {
+                font-size: 18px;
+            }
+            
+            .btn-primary {
+                padding: 14px 36px;
+                font-size: 16px;
+            }
+
+            .share-buttons {
+                flex-direction: column;
+            }
+
+            .share-btn {
+                justify-content: center;
+            }
+
+            .deploy-inner {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 装饰性元素 -->
+    <div class="decorative-element jiangnan-pattern" style="top: 10%; left: 5%;"></div>
+    <div class="decorative-element jiangnan-pattern" style="bottom: 10%; right: 5%;"></div>
+
+    <!-- 首页 -->
+    <div id="home-page" class="page active">
+        <div class="card p-8 md:p-12 max-w-lg w-full text-center relative z-10">
+            <div style="animation: float 3s ease-in-out infinite;">
+                <div class="text-6xl mb-4">🏯</div>
+            </div>
+            <h1 class="text-3xl md:text-4xl font-bold mb-4" style="color: var(--primary-green);">
+                江苏十三太保
+            </h1>
+            <h2 class="text-xl md:text-2xl font-semibold mb-6" style="color: var(--ink-gray);">
+                本命城市灵魂测评
+            </h2>
+            <p class="text-gray-600 mb-8 leading-relaxed">
+                12道江苏地理人文实景题<br>
+                测测你骨子里是哪座城的人？<br>
+                <span class="text-sm" style="color: var(--primary-green);">融入"苏超"联赛、十三太保本土地域梗</span>
+            </p>
+            <div class="flex flex-wrap justify-center gap-2 mb-8">
+                <span class="tag tag-practical">南京大萝卜</span>
+                <span class="tag tag-creative">苏州小娘鱼</span>
+                <span class="tag tag-emotional">无锡糖醋排骨</span>
+                <span class="tag tag-ambitious">南通卷王</span>
+            </div>
+            <button onclick="startTest()" class="btn-primary">
+                开始测试 →
+            </button>
+            <p class="text-xs text-gray-400 mt-6">
+                🌿 答题约需3分钟 | 结果可生成海报分享
+            </p>
+        </div>
+    </div>
+
+    <!-- 答题页 -->
+    <div id="quiz-page" class="page">
+        <div class="max-w-lg w-full relative z-10">
+            <!-- 进度条 -->
+            <div class="mb-6">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-sm font-medium" style="color: var(--primary-green);">
+                        第 <span id="current-question">1</span> / 12 题
+                    </span>
+                    <span class="text-sm text-gray-500" id="question-progress">1/12</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill" style="width: 8.33%;"></div>
+                </div>
+            </div>
+
+            <!-- 题目卡片 -->
+            <div class="card p-6 md:p-8">
+                <div class="text-4xl mb-4" id="question-emoji">🗺️</div>
+                <h3 class="text-xl md:text-2xl font-bold mb-6" id="question-text" style="color: #333;">
+                    题目加载中...
+                </h3>
+                <div id="options-container">
+                    <!-- 选项将通过JS动态生成 -->
+                </div>
+            </div>
+
+            <!-- 导航按钮 -->
+            <div class="flex justify-between mt-6">
+                <button onclick="prevQuestion()" id="prev-btn" class="btn-secondary" style="visibility: hidden;">
+                    ← 上一题
+                </button>
+                <button onclick="nextQuestion()" id="next-btn" class="btn-secondary" style="opacity: 0.5; pointer-events: none;">
+                    下一题 →
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 结果页 -->
+    <div id="result-page" class="page">
+        <div class="max-w-lg w-full relative z-10">
+            <!-- 可生成海报的区域 -->
+            <div id="poster-container" class="card p-8 md:p-10">
+                <div class="text-center mb-6">
+                    <div class="text-5xl mb-4" id="result-emoji">🏆</div>
+                    <p class="text-sm text-gray-500 mb-2">你的本命城市是</p>
+                    <h2 class="city-title" id="result-city">南京</h2>
+                    <p class="personality-title mt-2" id="result-personality">
+                        —— 大萝卜型摆烂侠
+                    </p>
+                </div>
+
+                <!-- MBTI标签 -->
+                <div class="flex flex-wrap justify-center gap-2 mb-6" id="result-tags">
+                    <span class="tag tag-introvert">社恐</span>
+                    <span class="tag tag-practical">务实</span>
+                    <span class="tag tag-rational">理性</span>
+                    <span class="tag tag-relaxed">摆烂</span>
+                </div>
+
+                <!-- 详细解析 -->
+                <div class="bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl p-6">
+                    <h4 class="font-bold text-lg mb-3" style="color: var(--primary-green);">
+                        📜 灵魂解析
+                    </h4>
+                    <p class="text-gray-700 leading-relaxed text-sm md:text-base" id="result-description">
+                        加载中...
+                    </p>
+                </div>
+
+                <div class="text-center mt-6 text-xs text-gray-400">
+                    江苏十三太保 · 本命城市灵魂测评
+                </div>
+            </div>
+
+            <!-- 操作按钮 -->
+            <div class="flex flex-col sm:flex-row gap-4 mt-6 justify-center">
+                <button onclick="generatePoster()" class="btn-primary flex-1">
+                    📸 生成海报
+                </button>
+                <button onclick="restartTest()" class="btn-secondary flex-1">
+                    🔄 重新测试
+                </button>
+            </div>
+
+            <!-- ========== 新增：分享区域 ========== -->
+            <div class="share-section">
+                <div class="share-title">🔗 分享给江苏老乡一起玩</div>
+                <div class="share-buttons">
+                    <button onclick="showWechatShare()" class="share-btn share-btn-wechat">
+                        💬 微信分享
+                    </button>
+                    <button onclick="copyShareLink()" class="share-btn share-btn-copy">
+                        📋 复制链接
+                    </button>
+                    <button onclick="toggleQRCode()" class="share-btn share-btn-qrcode">
+                        📱 二维码
+                    </button>
+                </div>
+                <div id="qrcode-container" class="qrcode-container">
+                    <div id="qrcode"></div>
+                    <p class="qrcode-tip">扫码打开测评链接，分享给好友</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast提示 -->
+    <div id="toast" class="toast"></div>
+
+    <!-- ========== 新增：微信分享提示弹窗 ========== -->
+    <div id="wechat-modal" class="wechat-modal" onclick="closeWechatModal()">
+        <div class="wechat-modal-content" onclick="event.stopPropagation()">
+            <div class="icon">💡</div>
+            <h4>微信分享</h4>
+            <p>请点击微信右上角的「...」按钮<br>选择「分享到朋友圈」或「发送给朋友」</p>
+            <button class="close-btn" onclick="closeWechatModal()">我知道了</button>
+        </div>
+    </div>
+
+    <!-- ========== 新增：底部部署与分享说明区域 ========== -->
+    <div class="deploy-section" id="deploy-section">
+        <div class="deploy-accordion">
+            <div class="deploy-header" onclick="toggleDeployGuide()">
+                <h3>📖 分享部署指南（点击展开）</h3>
+                <span class="deploy-icon" id="deploy-icon">▼</span>
+            </div>
+            <div class="deploy-content" id="deploy-content">
+                <div class="deploy-inner">
+                    
+                    <div class="deploy-section-title">
+                        🚀 GitHub Pages 免费部署
+                    </div>
+                    <div class="deploy-text">无需服务器，零成本部署到GitHub：</div>
+                    <div class="deploy-step">在GitHub创建新仓库，命名为 jiangsu-test</div>
+                    <div class="deploy-step">将本HTML文件上传到仓库中，命名为 index.html</div>
+                    <div class="deploy-step">进入仓库 Settings → Pages，选择 main 分支作为源</div>
+                    <div class="deploy-step">等待几分钟，即可通过 https://你的用户名.github.io/jiangsu-test/ 访问</div>
+                    <div class="deploy-tip">💡 提示：GitHub Pages 完全免费，支持自定义域名</div>
+
+                    <div class="deploy-section-title">
+                        ⚡ Vercel 一键部署
+                    </div>
+                    <div class="deploy-text">推荐使用Vercel，全球CDN加速，访问速度更快：</div>
+                    <div class="deploy-step">访问 vercel.com，使用GitHub账号登录</div>
+                    <div class="deploy-step">点击 "New Project"，选择刚才创建的仓库</div>
+                    <div class="deploy-step">直接点击 "Deploy"，无需任何配置</div>
+                    <div class="deploy-step">部署完成后获得 xxx.vercel.app 域名，即可分享</div>
+
+                    <div class="deploy-section-title">
+                        💬 微信分享技巧
+                    </div>
+                    <div class="deploy-text">如何在微信群和朋友圈传播：</div>
+                    
+                    <div class="deploy-example">
+                        <div class="deploy-example-title">📝 朋友圈配文文案示例：</div>
+                        <div class="deploy-example-text">
+                            "测了下江苏十三市人格测评，我居然是南京大萝卜型摆烂侠！😂 太准了吧，江苏人快来测测你骨子里是哪座城的人？"
+                        </div>
+                    </div>
+                    
+                    <div class="deploy-example">
+                        <div class="deploy-example-title">📝 微信群转发文案示例：</div>
+                        <div class="deploy-example-text">
+                            "江苏老乡集合！🙋‍♂️ 发现一个超有意思的测评，测测你灵魂深处属于江苏哪座城，我测出来是苏州小娘鱼型精明鬼，你们呢？链接→[此处粘贴链接]"
+                        </div>
+                    </div>
+
+                    <div class="deploy-section-title">
+                        👥 社群运营建议
+                    </div>
+                    <div class="deploy-text">如何组织江苏老乡一起玩：</div>
+                    <div class="deploy-step">在江苏老乡群、高校校友群、地域社群中发起"晒结果"活动</div>
+                    <div class="deploy-step">鼓励大家晒出自己的本命城市，看看群里哪座城的人最多</div>
+                    <div class="deploy-step">可以组织"苏州队vs南京队"等趣味PK，增加互动性</div>
+                    <div class="deploy-step">结合江苏地域梗，比如"苏超联赛"、"十三太保谁是老大"等话题讨论</div>
+                    <div class="deploy-step">生成海报后分享到朋友圈，邀请更多江苏朋友参与</div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== 测评数据 ====================
+        
+        // 12道测评题目
+        const questions = [
+            {
+                emoji: "🍜",
+                text: "周末朋友约饭，你更倾向于选择哪种餐厅？",
+                options: [
+                    { text: "老字号面馆，一碗面就能解决，简单实在", cities: ["南京", "镇江"] },
+                    { text: "精致淮扬菜馆，讲究刀工和摆盘，仪式感满满", cities: ["扬州", "淮安", "泰州"] },
+                    { text: "网红创意餐厅，环境好拍照好看最重要", cities: ["苏州", "常州", "无锡"] },
+                    { text: "路边大排档，地锅鸡配白酒，越热闹越好", cities: ["徐州", "宿迁", "盐城", "连云港", "南通"] }
+                ]
+            },
+            {
+                emoji: "🚄",
+                text: "跨省旅游时，向新朋友介绍自己，你会说？",
+                options: [
+                    { text: "\"我是江苏人\"，大方介绍省份", cities: ["南京", "镇江", "扬州"] },
+                    { text: "\"我是苏州/无锡人\"，直接报城市名", cities: ["苏州", "无锡", "常州", "南通"] },
+                    { text: "\"我是江阴/昆山人\"，县级市名气更大", cities: ["苏州", "无锡", "南通"] },
+                    { text: "\"我来自江苏最北边/南边/东边/西边\"", cities: ["徐州", "连云港", "盐城", "宿迁"] }
+                ]
+            },
+            {
+                emoji: "💰",
+                text: "发了年终奖，你第一时间会？",
+                options: [
+                    { text: "存起来，买房首付又近了一步，继续搬砖", cities: ["苏州", "南通", "无锡"] },
+                    { text: "先去做个大保健、泡个脚，享受生活最重要", cities: ["扬州", "泰州", "镇江"] },
+                    { text: "约上兄弟，找个馆子喝两杯庆祝一下", cities: ["徐州", "宿迁", "连云港"] },
+                    { text: "无所谓，反正也买不起房，该咋咋地", cities: ["南京", "盐城", "淮安"] }
+                ]
+            },
+            {
+                emoji: "📚",
+                text: "如果重回高三，你的学习状态是？",
+                options: [
+                    { text: "凌晨5点起，凌晨12点睡，题海战术启动", cities: ["南通", "泰州"] },
+                    { text: "该学学该玩玩，效率最重要", cities: ["苏州", "无锡", "常州"] },
+                    { text: "佛系学习，反正有学上就行", cities: ["南京", "镇江", "扬州"] },
+                    { text: "学习？先去操场打两节课篮球再说", cities: ["徐州", "连云港", "盐城", "宿迁", "淮安"] }
+                ]
+            },
+            {
+                emoji: "🏠",
+                text: "你理想中的居住环境是？",
+                options: [
+                    { text: "去苏州古城区园林喝茶发呆，感受慢生活", cities: ["苏州", "无锡"] },
+                    { text: "老城区烟火气，楼下就是菜市场和面馆", cities: ["南京", "扬州", "镇江", "淮安"] },
+                    { text: "海边/湖边，空气好视野开阔", cities: ["连云港", "盐城", "南通"] },
+                    { text: "苏州工业园区金鸡湖旁，感受现代化都市感", cities: ["苏州", "常州", "徐州"] }
+                ]
+            },
+            {
+                emoji: "🗣️",
+                text: "和外地人吵架，你的必杀技是？",
+                options: [
+                    { text: "全程普通话，摆事实讲道理，多大事啊", cities: ["南京", "镇江"] },
+                    { text: "吴侬软语输出，对方以为你在撒娇", cities: ["苏州", "无锡", "常州"] },
+                    { text: "普通话+方言混合双打，气势上不能输", cities: ["徐州", "连云港", "宿迁"] },
+                    { text: "直接喊人，\"你阿晓得我是哪块的？\"", cities: ["扬州", "泰州", "南通", "淮安", "盐城"] }
+                ]
+            },
+            {
+                emoji: "⚽",
+                text: "江苏队解散了，朋友约你看球，你会？",
+                options: [
+                    { text: "支持家乡的中乙队，\"我们县队踢得都比他们好\"", cities: ["苏州", "无锡", "南通"] },
+                    { text: "从此不看中国足球，伤心了", cities: ["南京", "扬州", "镇江"] },
+                    { text: "支持隔壁省份的强队，赢球最重要", cities: ["徐州", "连云港", "盐城"] },
+                    { text: "自己组个队踢野球，快乐足球最重要", cities: ["常州", "泰州", "淮安", "宿迁"] }
+                ]
+            },
+            {
+                emoji: "🚗",
+                text: "过年开车回老家，你最担心的是？",
+                options: [
+                    { text: "江阴大桥/苏通大桥堵车，堵到天亮", cities: ["苏州", "无锡", "南通", "泰州"] },
+                    { text: "亲戚问工资问对象，灵魂拷问三连", cities: ["南京", "常州", "镇江"] },
+                    { text: "酒量不行，被灌倒在酒桌上", cities: ["苏州", "无锡", "南通"] },
+                    { text: "村里修路又捐了多少钱", cities: ["徐州", "宿迁", "连云港", "盐城", "淮安", "扬州"] }
+                ]
+            },
+            {
+                emoji: "🎭",
+                text: "朋友来你的城市旅游，你会带他去？",
+                options: [
+                    { text: "5A景区挨个逛，门票该买买，导游该请请", cities: ["苏州", "无锡", "常州", "扬州"] },
+                    { text: "景区有啥好玩的？带你去吃最地道的苍蝇馆子", cities: ["南京", "淮安", "泰州", "镇江"] },
+                    { text: "花果山/恐龙园/动物园，年轻人就该玩点刺激的", cities: ["连云港", "常州", "盐城"] },
+                    { text: "先去我家，我妈做的菜比饭店好吃一百倍", cities: ["徐州", "宿迁", "南通"] }
+                ]
+            },
+            {
+                emoji: "💼",
+                text: "找工作时，你最看重什么？",
+                options: [
+                    { text: "薪资待遇，苏南工资就是比苏北高", cities: ["苏州", "无锡", "常州", "南通"] },
+                    { text: "离家近，钱多事少离家近，离家近最重要", cities: ["扬州", "泰州", "镇江", "盐城"] },
+                    { text: "稳定，公务员事业单位才是正经工作", cities: ["南京", "南通", "徐州"] },
+                    { text: "能学到东西，年轻人就要多打拼", cities: ["连云港", "淮安", "宿迁"] }
+                ]
+            },
+            {
+                emoji: "🏆",
+                text: "朋友聊起江苏城市发展，你内心想法是？",
+                options: [
+                    { text: "当然是苏州无锡，苏南永远滴神", cities: ["苏州", "无锡", "常州"] },
+                    { text: "南通徐州，苏中苏北正在崛起！", cities: ["南通", "徐州", "盐城"] },
+                    { text: "南京是省会，必须支持老大哥", cities: ["南京", "镇江", "扬州", "淮安"] },
+                    { text: "十三太保谁也不服谁，谁赢跟谁", cities: ["泰州", "连云港", "宿迁"] }
+                ]
+            },
+            {
+                emoji: "🤝",
+                text: "外地朋友让你推荐江苏旅游，你第一个想到？",
+                options: [
+                    { text: "南京，六朝古都必须去，虽然被戏称徽京", cities: ["南京", "镇江", "扬州", "淮安"] },
+                    { text: "苏州，园林甲天下，经济也是第一", cities: ["苏州", "无锡", "常州"] },
+                    { text: "徐州，苏北老大哥，淮海经济区中心", cities: ["徐州", "连云港", "宿迁"] },
+                    { text: "必须推荐我们市，其他地方关我屁事", cities: ["南通", "盐城", "泰州"] }
+                ]
+            }
+        ];
+
+        // 13个城市的人格数据
+        const cityData = {
+            "南京": {
+                emoji: "🏯",
+                personality: "大萝卜型摆烂侠",
+                tags: ["社牛", "务实", "理性", "摆烂"],
+                description: "恭喜你解锁了南京人的终极灵魂——实心大萝卜！表面上你是\"多大事啊\"的佛系代言人，实际上内心住着一个看透一切的摆烂哲学家。\n\n作为\"徽京\"形象代言人，你对江苏十三太保的内卷大戏早已见怪不怪。苏州无锡比经济？南通比教育？关我屁事，我先去斩半只鸭子。你深谙\"摆烂是最高级的生活智慧\"，房价高？工资低？不存在的，一碗皮肚面就能解决所有问题。\n\n你是江苏的\"包容大使\"，安徽人是半个老乡，山东人是好朋友，全国人民都是一家人。虽然经常被吐槽是\"三省省会\"，但你毫不在意——毕竟，能让隔壁马鞍山芜湖滁州都心向往之，这本身就是一种实力。\n\n苏超联赛？在你这里只有一个规则：赢了请你吃鸭子，输了也请你吃鸭子。多大事啊，不就是个玩嘛！"
+            },
+            "苏州": {
+                emoji: "🏮",
+                personality: "小娘鱼型精明鬼",
+                tags: ["社恐", "务实", "理性", "卷王"],
+                description: "恭喜你成为了苏州人——江苏GDP天花板的拥有者！你是\"小娘鱼\"外表下藏着\"精明鬼\"内核的完美结合体，说话吴侬软语，算账分毫不差。\n\n作为\"苏超\"联赛的常年冠军，你早已习惯了被其他十二太保羡慕嫉妒恨。GDP全国第六？工业园区亚洲第一？这些都是基本操作。你最擅长的是\"闷声发大财\"——昆山江阴张家港常熟，四个县级市个个都是全国百强县TOP10，就问你服不服？\n\n你是江苏的\"精致主义\"代言人，住要住园林式小区，吃要吃松鼠桂鱼，说话要带\"哉\"\"哇\"的软语后缀。虽然经常被吐槽\"上海后花园\"，但你心里清楚：上海有的我都有，上海没有的我还有——比如苏州园林，比如太湖，比如你那口纯正的吴语。\n\n卷王？你只是把别人喝咖啡的时间用来搞经济而已。毕竟，经济基础决定上层建筑，这个道理，苏州人比谁都懂。"
+            },
+            "无锡": {
+                emoji: "🍖",
+                personality: "糖醋排骨型傲娇帝",
+                tags: ["社恐", "务实", "理性", "卷王"],
+                description: "恭喜你解锁了无锡人的傲娇灵魂——糖醋排骨本骨！你是那种\"嘴上说不要，身体很诚实\"的傲娇典范，表面上对苏州各种不服，暗地里却在偷偷搞发展。\n\n作为\"苏锡常\"的万年老二，你早已练就了一身傲娇本领。苏州GDP比我高？那是因为你地盘大！常州超过我了？那是暂时的！你就像那盘糖醋排骨——看起来甜甜蜜蜜，吃起来骨头硬得很。\n\n你是江苏的\"隐形富豪\"，人均GDP全省第一，民富程度吊打全国。鼋头渚的樱花、灵山大佛、拈花湾——你把旅游玩成了艺术；物联网、新能源、半导体——你把产业做成了标杆。虽然经常被吐槽\"太湖蓝藻\"，但你用实力证明：无锡蓝，才是真的蓝。\n\n傲娇是你的保护色，精明是你的内核。苏超联赛？你从来都是那个\"不说话，但成绩说话\"的种子选手。毕竟，糖醋排骨好不好吃，吃过的人才知道。"
+            },
+            "常州": {
+                emoji: "🦕",
+                personality: "恐龙园型创意咖",
+                tags: ["社牛", "脑洞", "感性", "卷王"],
+                description: "恭喜你成为了常州人——江苏创意界的天花板！你是\"恐龙园\"精神的完美继承者：别人搞旅游靠山水，我靠恐龙；别人搞产业靠传统，我靠创新。\n\n作为\"苏锡常\"的后起之秀，你走出了一条完全不同的路。没有名山大川？那就造个恐龙园出来！没有历史底蕴？那就建个春秋淹城！你是江苏的\"脑洞之王\"，别人不敢想的你敢想，别人不敢干的你敢干。\n\n你是江苏的\"产业黑马\"，新能源汽车产业异军突起，动力电池产量全国第一，硬生生在苏州无锡的夹缝中杀出了一条血路。虽然经常被吐槽\"旅游都是人造景点\"，但你用数据说话：恐龙园年接待量千万级，这就是实力。\n\n创意是你的武器，敢闯是你的性格。苏超联赛？你就是那个最大的黑马，毕竟，恐龙都能\"复活\"，还有什么是常州人做不到的？"
+            },
+            "镇江": {
+                emoji: "🍶",
+                personality: "香醋型佛系君",
+                tags: ["社恐", "务实", "理性", "摆烂"],
+                description: "恭喜你解锁了镇江人的佛系灵魂——香醋本醋！你是那种\"酸中带香，越陈越香\"的佛系哲学家，江苏十三太保卷得再凶，你都能稳坐钓鱼台。\n\n作为南京的\"小跟班\"，你早已看透了一切。GDP？那东西能当醋喝吗？名气？香醋的名气比镇江大多了！你就像那瓶恒顺香醋——看起来平平无奇，吃起来回味无穷，而且越放越香。\n\n你是江苏的\"佛系代言人\"，其他城市在\"苏超\"打得头破血流，你在旁边吃着锅盖面看着戏。被南京合并？无所谓，反正我香醋还是那个香醋。被扬州超过？没关系，反正我香醋还是全国第一。\n\n摆烂不是消极，而是一种生活智慧。毕竟，再牛的GDP，也离不开一瓶镇江香醋。再卷的人生，也不如一碗锅盖面来得实在。这，就是镇江人的人生哲学。"
+            },
+            "扬州": {
+                emoji: "🔪",
+                personality: "修脚刀型享受派",
+                tags: ["社牛", "务实", "感性", "摆烂"],
+                description: "恭喜你成为了扬州人——江苏享受界的天花板！你是\"早上皮包水，晚上水包皮\"生活方式的忠实信徒，人生信条就是：工作是为了更好地享受生活。\n\n作为\"世界美食之都\"，你把\"吃\"这件事做到了极致。早茶要吃三丁包、翡翠烧卖、千层油糕；正餐要吃狮子头、大煮干丝、文思豆腐；就连修脚，都能修出非物质文化遗产。你是江苏的\"生活大师\"，别人在996，你在做足疗；别人在卷GDP，你在卷厨艺。\n\n你是江苏的\"佛系卷王\"，看起来在享受生活，实际上扬州的GDP早已悄悄超过了很多城市。虽然经常被吐槽\"苏北\"，但你毫不在意——毕竟，能让乾隆皇帝六下江南都要来的地方，能差到哪里去？\n\n享受不是堕落，而是对生活的尊重。苏超联赛？在你这里只有一个规则：谁的早茶最好吃，谁就是冠军。毕竟，人生苦短，不如先去做个脚。"
+            },
+            "泰州": {
+                emoji: "🍵",
+                personality: "早茶型养生党",
+                tags: ["社恐", "务实", "理性", "摆烂"],
+                description: "恭喜你解锁了泰州人的养生灵魂——早茶本茶！你是\"扬子江城市群\"中最低调的养生达人，人生信条就是：身体是革命的本钱，养生要从早茶开始。\n\n作为江苏最年轻的地级市，你走出了一条\"养生式发展\"的独特道路。别人搞重工业，你搞医药产业——扬子江药业、济川药业，把健康产业做成了支柱；别人搞夜经济，你搞早茶文化——干丝、鱼汤面、蟹黄包，把早餐吃出了仪式感。\n\n你是江苏的\"隐形冠军\"，虽然名气不大，但实力不容小觑。中国医药城是你的名片，梅兰芳是你的骄傲，黄桥烧饼是你的味道。虽然经常被吐槽\"泰州？泰州在哪？\"，但你用实力证明：低调，才是最牛的炫耀。\n\n养生不是怕死，而是对生命的尊重。苏超联赛？在你这里，健康才是最重要的奖杯。毕竟，赢了世界，输了健康，又有什么意义呢？"
+            },
+            "南通": {
+                emoji: "📚",
+                personality: "教育卷王型学霸",
+                tags: ["社恐", "务实", "理性", "卷王"],
+                description: "恭喜你成为了南通人——江苏教育界的卷王之王！你是\"全国教育看江苏，江苏教育看南通\"这句话的完美践行者，人生信条就是：只要学不死，就往死里学。\n\n作为\"北上海\"，你把\"卷\"这件事做到了极致。教育要卷——南通中学、启东中学、海安中学，个个都是高考神话；经济要卷——GDP万亿俱乐部成员，江苏第四，超过了很多省会城市；建筑要卷——南通铁军，全国哪里有地标，哪里就有南通人。\n\n你是江苏的\"全能选手\"，教育、经济、建筑、纺织，样样都是全国顶尖水平。虽然经常被吐槽\"教育太苦\"，但你心里清楚：没有今天的苦，哪来明天的甜？没有南通模式，哪来那么多寒门贵子？\n\n卷王不是天生的，而是后天练出来的。苏超联赛？你就是那个最有潜力的冠军争夺者，毕竟，能把教育卷到极致的城市，还有什么做不到的？"
+            },
+            "盐城": {
+                emoji: "🦢",
+                personality: "丹顶鹤型自由魂",
+                tags: ["社牛", "脑洞", "感性", "摆烂"],
+                description: "恭喜你解锁了盐城人的自由灵魂——丹顶鹤本鹤！你是江苏沿海的\"追风少年\"，人生信条就是：像丹顶鹤一样，自由自在地飞翔。\n\n作为江苏面积最大的地级市，你拥有江苏最长的海岸线、最大的沿海滩涂、最广的海域面积。别人在搞工业园区，你在搞湿地保护；别人在卷GDP，你在卷生态环境。你是江苏的\"生态担当\"，丹顶鹤、麋鹿、勺嘴鹬，都是你的好朋友。\n\n你是江苏的\"潜力股\"，虽然现在GDP还不是最顶尖的，但你的发展空间是最大的。新能源产业、海洋经济、生态旅游，都是你的王牌。虽然经常被吐槽\"盐城？是不是产盐的？\"，但你用实力证明：盐城，不只有盐，还有诗和远方。\n\n自由不是放纵，而是对自然的敬畏。苏超联赛？在你这里，绿水青山就是金山银山。毕竟，能让丹顶鹤选择的地方，一定是个好地方。"
+            },
+            "淮安": {
+                emoji: "🍲",
+                personality: "淮扬菜型美食家",
+                tags: ["社牛", "务实", "感性", "摆烂"],
+                description: "恭喜你成为了淮安人——淮扬菜的正宗传人！你是\"食不厌精，脍不厌细\"的美食哲学家，人生信条就是：没有什么问题是一顿淮扬菜解决不了的，如果有，那就两顿。\n\n作为\"世界美食之都\"，你把淮扬菜做到了国宴级别。软兜长鱼、平桥豆腐、钦工肉圆、文楼汤包——每一道菜都是艺术品。你是江苏的\"美食大师\"，别人在卷GDP，你在卷刀工；别人在搞招商，你在研究怎么把豆腐做得比肉还好吃。\n\n你是江苏的\"文化担当\"，周恩来总理的故乡，《西游记》的诞生地，大运河的重要节点。虽然经常被吐槽\"苏北\"，但你心里清楚：能让开国总理念念不忘的家乡，能差到哪里去？能成为国宴菜的菜系，能没有两把刷子？\n\n美食不是贪吃，而是对生活的热爱。苏超联赛？在你这里，谁的菜做得最好，谁就是真正的赢家。毕竟，民以食为天，这个道理，淮安人比谁都懂。"
+            },
+            "宿迁": {
+                emoji: "🍶",
+                personality: "白酒型豪爽哥",
+                tags: ["社牛", "务实", "理性", "摆烂"],
+                description: "恭喜你解锁了宿迁人的豪爽灵魂——白酒本酒！你是\"洋河蓝色经典\"的精神传人，人生信条就是：感情深，一口闷；感情浅，舔一舔。\n\n作为江苏最年轻的地级市之一，你用白酒打开了全国的知名度。洋河、双沟，两大名酒都是你的骄傲；京东刘强东，是你最出名的老乡。你是江苏的\"豪爽担当\"，喝酒用杯？那是苏州人的喝法，我们宿迁人喝酒用碗！\n\n你是江苏的\"后起之秀\"，虽然建市时间不长，但发展速度惊人。电商产业、白酒产业、绿色建材，都是你的王牌。虽然经常被吐槽\"江苏十三妹\"，但你毫不在意——毕竟，能让全国人民都喝上洋河大曲，这本身就是一种成功。\n\n豪爽不是粗鲁，而是对朋友的真诚。苏超联赛？在你这里，酒桌上见真章。毕竟，没有什么问题是一顿酒解决不了的，如果有，那就两顿。"
+            },
+            "徐州": {
+                emoji: "🍗",
+                personality: "地锅鸡型糙汉萌",
+                tags: ["社牛", "务实", "理性", "卷王"],
+                description: "恭喜你成为了徐州人——苏北老大哥的灵魂拥有者！你是\"地锅鸡\"精神的完美诠释：看起来糙，吃起来香，越嚼越有味道。\n\n作为\"淮海经济区中心城市\"，你是苏北的绝对老大哥。江苏最北？没关系，我们辐射鲁南豫东皖北；说我们是山东的？无所谓，反正我们的方言、饮食、文化都和山东更像。你是江苏的\"糙汉担当\"，地锅鸡、烙馍卷馓子、羊肉汤，每一样都是硬菜。\n\n你是江苏的\"工业重镇\"，工程机械产业全国第一，徐工集团是你的骄傲；你是江苏的\"交通枢纽\"，高铁、铁路、公路、水运、航空，样样齐全。虽然经常被吐槽\"不像江苏的\"，但你用实力证明：徐州，就是徐州，不需要像谁。\n\n糙汉不是粗鲁，而是一种生活态度。苏超联赛？你就是那个最有实力的种子选手，毕竟，能当老大哥的，从来都不是靠嘴说的。"
+            },
+            "连云港": {
+                emoji: "🐒",
+                personality: "花果山型猴系人",
+                tags: ["社牛", "脑洞", "感性", "摆烂"],
+                description: "恭喜你解锁了连云港人的猴系灵魂——齐天大圣本圣！你是花果山的精神传人，人生信条就是：我要这山，遮不住我的眼；我要这海，埋不住我的心。\n\n作为江苏唯一的海港城市，你拥有江苏最美的山海风光。花果山、连岛、渔湾，都是你的名片；孙悟空、猪八戒、唐僧，都是你的\"老乡\"。你是江苏的\"脑洞担当\"，别人在搞传统产业，你在搞西游IP；别人在卷GDP，你在卷旅游体验。\n\n你是江苏的\"潜力股\"，虽然现在经济还不是最发达的，但你的地理位置是独一无二的。新亚欧大陆桥东桥头堡、一带一路交汇点，都是你的战略优势。虽然经常被吐槽\"连云港？是不是在山东？\"，但你毫不在意——毕竟，齐天大圣会在意别人的眼光吗？\n\n猴系不是调皮，而是对自由的向往。苏超联赛？你就是那个最有特色的选手，毕竟，能让孙悟空都眷恋的家乡，一定是个好地方。"
+            }
+        };
+
+        // ==================== 全局变量 ====================
+        let currentQuestion = 0;
+        let answers = [];
+        let selectedOption = -1;
+
+        // ==================== 页面切换函数 ====================
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.getElementById(pageId).classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        function startTest() {
+            currentQuestion = 0;
+            answers = [];
+            selectedOption = -1;
+            loadQuestion();
+            showPage('quiz-page');
+        }
+
+        function restartTest() {
+            startTest();
+        }
+
+        // ==================== 答题逻辑 ====================
+        function loadQuestion() {
+            const question = questions[currentQuestion];
+            document.getElementById('current-question').textContent = currentQuestion + 1;
+            document.getElementById('question-progress').textContent = `${currentQuestion + 1}/12`;
+            document.getElementById('progress-fill').style.width = `${((currentQuestion + 1) / 12) * 100}%`;
+            document.getElementById('question-emoji').textContent = question.emoji;
+            document.getElementById('question-text').textContent = question.text;
+
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+
+            question.options.forEach((option, index) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option-card';
+                optionDiv.innerHTML = `<span style="display:inline-block;width:24px;height:24px;border-radius:50%;background:#E8F5E9;text-align:center;line-height:24px;margin-right:12px;font-weight:bold;color:var(--primary-green);">${String.fromCharCode(65 + index)}</span>${option.text}`;
+                optionDiv.onclick = () => selectOption(index, optionDiv);
+                optionsContainer.appendChild(optionDiv);
+            });
+
+            // 恢复已选状态
+            if (answers[currentQuestion] !== undefined) {
+                selectedOption = answers[currentQuestion].optionIndex;
+                document.querySelectorAll('.option-card')[selectedOption].classList.add('selected');
+                updateNextButton();
+            } else {
+                selectedOption = -1;
+            }
+
+            // 更新上一题按钮
+            document.getElementById('prev-btn').style.visibility = currentQuestion === 0 ? 'hidden' : 'visible';
+        }
+
+        function selectOption(index, element) {
+            document.querySelectorAll('.option-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            element.classList.add('selected');
+            selectedOption = index;
+
+            answers[currentQuestion] = {
+                optionIndex: index,
+                cities: questions[currentQuestion].options[index].cities
+            };
+
+            updateNextButton();
+        }
+
+        function updateNextButton() {
+            const nextBtn = document.getElementById('next-btn');
+            if (selectedOption !== -1) {
+                nextBtn.style.opacity = '1';
+                nextBtn.style.pointerEvents = 'auto';
+                if (currentQuestion === 11) {
+                    nextBtn.textContent = '查看结果 →';
+                } else {
+                    nextBtn.textContent = '下一题 →';
+                }
+            } else {
+                nextBtn.style.opacity = '0.5';
+                nextBtn.style.pointerEvents = 'none';
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                selectedOption = -1;
+                loadQuestion();
+            }
+        }
+
+        function nextQuestion() {
+            if (selectedOption === -1) return;
+
+            if (currentQuestion < 11) {
+                currentQuestion++;
+                selectedOption = -1;
+                loadQuestion();
+            } else {
+                calculateResult();
+            }
+        }
+
+        // ==================== 结果计算 ====================
+        function calculateResult() {
+            const cityScores = {};
+            
+            // 初始化所有城市分数
+            Object.keys(cityData).forEach(city => {
+                cityScores[city] = 0;
+            });
+
+            // 计算每个城市的得分
+            answers.forEach(answer => {
+                answer.cities.forEach(city => {
+                    cityScores[city]++;
+                });
+            });
+
+            // 找出得分最高的城市
+            let maxScore = -1;
+            let resultCity = '';
+            
+            Object.entries(cityScores).forEach(([city, score]) => {
+                if (score > maxScore) {
+                    maxScore = score;
+                    resultCity = city;
+                }
+            });
+
+            showResult(resultCity);
+        }
+
+        function showResult(city) {
+            const data = cityData[city];
+            
+            document.getElementById('result-emoji').textContent = data.emoji;
+            document.getElementById('result-city').textContent = city;
+            document.getElementById('result-personality').textContent = `—— ${data.personality}`;
+            document.getElementById('result-description').textContent = data.description;
+
+            // 设置标签
+            const tagsContainer = document.getElementById('result-tags');
+            tagsContainer.innerHTML = '';
+            
+            const tagClasses = {
+                '社牛': 'tag-extrovert',
+                '社恐': 'tag-introvert',
+                '务实': 'tag-practical',
+                '脑洞': 'tag-creative',
+                '理性': 'tag-rational',
+                '感性': 'tag-emotional',
+                '卷王': 'tag-ambitious',
+                '摆烂': 'tag-relaxed'
+            };
+
+            data.tags.forEach(tag => {
+                const tagSpan = document.createElement('span');
+                tagSpan.className = `tag ${tagClasses[tag]}`;
+                tagSpan.textContent = tag;
+                tagsContainer.appendChild(tagSpan);
+            });
+
+            showPage('result-page');
+        }
+
+        // ==================== 海报生成 ====================
+        function generatePoster() {
+            showToast('正在生成海报...');
+            
+            const posterContainer = document.getElementById('poster-container');
+            
+            html2canvas(posterContainer, {
+                backgroundColor: null,
+                scale: 2,
+                useCORS: true
+            }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = '江苏十三市人格测评结果.png';
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                showToast('海报已保存到本地！');
+            }).catch(err => {
+                showToast('海报生成失败，请重试');
+                console.error(err);
+            });
+        }
+
+        // ==================== 分享功能 ====================
+        function shareResult() {
+            const url = window.location.href;
+            
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(url).then(() => {
+                    showToast('链接已复制，快去分享到朋友圈吧！');
+                }).catch(() => {
+                    fallbackCopy(url);
+                });
+            } else {
+                fallbackCopy(url);
+            }
+        }
+
+        function fallbackCopy(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            showToast('链接已复制，快去分享到朋友圈吧！');
+        }
+
+        // ==================== Toast提示 ====================
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2500);
+        }
+
+        // ==================== 新增：分享功能相关函数 ====================
+        
+        // 微信分享提示
+        function showWechatShare() {
+            document.getElementById('wechat-modal').classList.add('show');
+        }
+
+        function closeWechatModal() {
+            document.getElementById('wechat-modal').classList.remove('show');
+        }
+
+        // 复制分享链接
+        function copyShareLink() {
+            const url = window.location.href;
+            
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(url).then(() => {
+                    showToast('✅ 链接已复制成功，快去分享吧！');
+                }).catch(() => {
+                    fallbackCopy(url);
+                });
+            } else {
+                fallbackCopy(url);
+            }
+        }
+
+        function fallbackCopy(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            showToast('✅ 链接已复制成功，快去分享吧！');
+        }
+
+        // 二维码显示/隐藏
+        let qrcodeGenerated = false;
+
+        function toggleQRCode() {
+            const container = document.getElementById('qrcode-container');
+            
+            if (container.classList.contains('show')) {
+                container.classList.remove('show');
+            } else {
+                container.classList.add('show');
+                if (!qrcodeGenerated) {
+                    generateQRCode();
+                    qrcodeGenerated = true;
+                }
+            }
+        }
+
+        // 生成二维码
+        function generateQRCode() {
+            const url = window.location.href;
+            const qrcodeDiv = document.getElementById('qrcode');
+            
+            QRCode.toCanvas(url, {
+                width: 160,
+                margin: 2,
+                color: {
+                    dark: '#5B9B72',
+                    light: '#ffffff'
+                }
+            }, function(error, canvas) {
+                if (error) {
+                    console.error(error);
+                    return;
+                }
+                qrcodeDiv.innerHTML = '';
+                qrcodeDiv.appendChild(canvas);
+            });
+        }
+
+        // ==================== 新增：部署说明折叠/展开 ====================
+        function toggleDeployGuide() {
+            const content = document.getElementById('deploy-content');
+            const icon = document.getElementById('deploy-icon');
+            
+            if (content.classList.contains('expanded')) {
+                content.classList.remove('expanded');
+                icon.classList.remove('expanded');
+            } else {
+                content.classList.add('expanded');
+                icon.classList.add('expanded');
+            }
+        }
+    </script>
+</body>
+</html>
+
+<!--
+==================== 使用说明 ====================
+
+【本地运行】
+直接双击打开HTML文件即可在浏览器中运行，支持Chrome、Firefox、Safari、Edge等主流浏览器。
+
+【部署上线】
+将文件上传到任何静态网页服务器即可：
+1. Nginx/Apache：将文件放入网站根目录
+2. GitHub Pages：上传到仓库，开启Pages功能
+3. Vercel/Netlify：直接拖拽上传部署
+4. 云服务器：上传到任意HTTP服务目录
+
+【二次开发说明】
+
+1. 修改题目：
+   - 找到JavaScript中的 questions 数组
+   - 每个题目包含：emoji（图标）、text（题目文字）、options（4个选项）
+   - 每个选项包含：text（选项文字）、cities（对应城市数组）
+   - 可根据需要增删题目，建议保持10-15题最佳
+
+2. 修改城市结果：
+   - 找到JavaScript中的 cityData 对象
+   - 每个城市包含：emoji（图标）、personality（人格称号）、tags（4个MBTI标签）、description（解析文本）
+   - tags可选值：社牛/社恐、务实/脑洞、理性/感性、卷王/摆烂
+   - description建议300-500字，融入地域梗效果更佳
+
+3. 修改配色方案：
+   - 找到CSS中的 :root 变量
+   - 修改对应的颜色值即可全局生效
+   - --primary-green 主色调，--water-green 辅助色等
+
+4. 修改结果计算逻辑：
+   - 找到 calculateResult() 函数
+   - 当前算法为简单投票制，可根据需要改为加权算法
+   - 支持自定义评分规则
+
+5. 新增功能：
+   - 可在script标签中添加新的JavaScript函数
+   - 可在style标签中添加新的CSS样式
+   - 所有代码都在一个文件中，便于维护
+
+==================================================
+-->
